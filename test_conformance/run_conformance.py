@@ -1,4 +1,4 @@
-#! /usr/bin/python
+#! /usr/bin/python3
 
 #/******************************************************************
 #//
@@ -61,7 +61,7 @@ def get_tests(filename, devices_to_test):
         comment = re.search("^#.*", line)
         if comment:
             continue
-        device_specific_match = re.search("^\s*(.+?)\s*,\s*(.+?)\s*,\s*(.+?)\s*$", line)
+        device_specific_match = re.search(r'^\s*(.+?)\s*,\s*(.+?)\s*,\s*(.+?)\s*$', line)
         if device_specific_match:
             if device_specific_match.group(1) in devices_to_test:
                 test_path = str.replace(device_specific_match.group(3), '/', os.sep)
@@ -70,7 +70,7 @@ def get_tests(filename, devices_to_test):
             else:
                 print("Skipping " + device_specific_match.group(2) + " because " + device_specific_match.group(1) + " is not in the list of devices to test.")
             continue
-        match = re.search("^\s*(.+?)\s*,\s*(.+?)\s*$", line)
+        match = re.search(r'^\s*(.+?)\s*,\s*(.+?)\s*$', line)
         if match:
             test_path = str.replace(match.group(2), '/', os.sep)
             test_name = str.replace(match.group(1), '/', os.sep)
@@ -289,7 +289,7 @@ if len(sys.argv) < 2:
 current_directory = os.getcwd()
 # Open the log file
 for arg in sys.argv:
-    match = re.search("log=(\S+)", arg)
+    match = re.search(r'log=(\S+)', arg)
     if match:
         log_file_name = match.group(1).rstrip('/') + os.sep + log_file_name
 try:
@@ -317,7 +317,7 @@ num_of_patterns_to_match = 0
 for arg in sys.argv[2:]:
     if arg in device_types:
         continue
-    if re.search("log=(\S+)", arg):
+    if re.search(r'log=(\S+)', arg):
         continue
     num_of_patterns_to_match = num_of_patterns_to_match + 1
     found_it = False

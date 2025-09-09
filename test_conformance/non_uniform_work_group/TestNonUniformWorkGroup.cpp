@@ -286,6 +286,18 @@ TestNonUniformWorkGroup::TestNonUniformWorkGroup(
             return;
         }
 
+        error = clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_ITEM_SIZES,
+          sizeof(_maxWorkItemSizes), _maxWorkItemSizes, NULL);
+        if (error)
+        {
+            print_error(error,
+                        "clGetDeviceInfo failed for "
+                        "CL_DEVICE_MAX_WORK_ITEM_SIZES");
+            // This signals an error to the caller (see above).
+            _globalSize[0] = 0;
+            return;
+        }
+
         // If non-uniform work-groups are not supported round up the global
         // sizes so workgroups are uniform and we have at least one.
         if (CL_FALSE == are_non_uniform_sub_groups_supported)
@@ -295,9 +307,10 @@ TestNonUniformWorkGroup::TestNonUniformWorkGroup(
                 "device.\n Running test with uniform work-groups.\n");
             for (unsigned dim = 0; dim < dims; ++dim)
             {
+                auto local_size = std::min(localSize[dim], _maxWorkItemSizes[dim]);
                 auto global_size_before = globalSize[dim];
                 auto global_size_rounded = global_size_before
-                    + (localSize[dim] - global_size_before % localSize[dim]);
+                    + (local_size - global_size_before % local_size);
                 globalSize[dim] = global_size_rounded;
                 log_info("Rounding globalSize[%d] = %zu -> %zu\n", dim,
                          global_size_before, global_size_rounded);
